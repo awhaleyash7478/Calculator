@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring Boot Calculator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f3f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .calculator {
+            background: white;
+            padding: 30px;
+            width: 350px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: #263238;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background: #1976d2;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d47a1;
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #263238;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <h1>Calculator</h1>
+
+    <input type="text" id="numbers"
+           placeholder="Enter numbers separated by commas">
+
+    <div class="buttons">
+        <button onclick="calculate('add')">Addition (+)</button>
+        <button onclick="calculate('sub')">Subtraction (-)</button>
+        <button onclick="calculate('mul')">Multiplication (*)</button>
+        <button onclick="calculate('div')">Division (/)</button>
+    </div>
+
+    <p id="result">Result: </p>
+
+</div>
+
+<script>
+    async function calculate(operation) {
+
+        const input = document.getElementById("numbers").value;
+
+        const numbers = input.split(",").map(n => n.trim());
+
+        if (numbers.length === 0 || numbers.some(n => n === "" || !Number.isFinite(Number(n)))) {
+            document.getElementById("result").innerText = "Please enter valid numbers!";
+            return;
+        }
+
+        const query = numbers.map(n => "num=" + encodeURIComponent(n)).join("&");
+
+        try {
+            const response = await fetch(`/${operation}?${query}`);
+
+            if (!response.ok) {
+                throw new Error("Calculation failed");
+            }
+
+            const answer = await response.text();
+
+            document.getElementById("result").innerText = "Result: " + answer;
+        }
+        catch (error) {
+            document.getElementById("result").innerText = "Error: " + error.message;
+        }
+    }
+</script>
+
+</body>
+</html>
